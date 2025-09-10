@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    /* see https://www.computerhope.com/issues/ch001474.htm for good style intro */
+	
+    body {
+      font-family: sans-serif;
+    }
+
+    .container {
+      background: #F0FFFF;
+      border: 3px solid #287EC7;
+      padding: 0 1em;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .title {
+      color: rgb(0, 0, 128);
+      text-align: center;
+	  font-size:22px;
+	  font-weight: bold;
+	  padding: 10px 0px 10px 0px; //top.right,bottom, left: see https://www.w3schools.com/cssref/pr_padding.php
+    }
+
+    .subtitle {
+      color: rgb(144, 0, 128);
+      font-style: italic;
+	  font-size:16px;
+	  font-weight: bold;
+	  padding: 10px 0px 10px 0px
+    }
+
+    .top, .middle, .bottom {
+      border-top: 1px solid black;
+      padding: 0px 0px 12px 0px; //top.right,bottom, left: see https://www.w3schools.com/cssref/pr_padding.php
+    }
+	
+	.infoField { 
+		color: rgb(0, 0, 70);
+		padding: 10px 0px 0px 0px;
+	}
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1em;
+    }
+
+    .control {
+      display: flex;
+      flex-direction: column;
+      width: 200px;
+    }
+
+    /* Range slider styling */
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      background: #B0E8FF;
+      height: 18px;
+      opacity: 0.7;
+      transition: opacity .2s;
+    }
+
+    input[type="range"]:hover {
+      opacity: 1;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 25px;
+      height: 25px;
+      background: #0000FF;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 33px;
+      height: 22px;
+      background: #3030FF;
+      cursor: pointer;
+    }
+  </style>
+  <link href='https://fonts.googleapis.com/css?family=Courgette' rel='stylesheet'>
+</head>
+
+<body>
+  <div class="container">
+    <!-- <div class="title">Juice Transformer V1.04</div> -->
+	<span style="margin:auto; display:table; font-family:'Courgette'; letter-spacing: 1px; padding-bottom: 8px; padding-top: 8px; font-size: 22px; color:rgb(0,0,120);">Juice Transformer V1.07</span>
+    <div class="top">
+      <div class="subtitle">1. I have this D-juice...</div>
+
+      <div class="controls">
+        <div class="control">
+          <label for="input_volume">Total juice available <span id="input_volume_display"></span></label>
+          <input type="range" id="input_volume" min="0.5" max="12" step="0.1" value="4">
+        </div>
+        <div class="control">
+          <label for="input_deems_ratio">D-ratio (g:ml) <span id="input_deems_ratio_display"></span></label>
+          <input type="range" id="input_deems_ratio" min="0.5" max="12" step="0.1" value="4">
+        </div>
+        <div class="control">
+          <label for="input_pgvg_ratio">PG/VG <span id="input_pgvg_ratio_display"></span></label>
+          <input type="range" id="input_pgvg_ratio" min="0" max="100" step="1" value="40">
+        </div>
+      </div>
+	 
+     
+	 <div class="infoField">
+        Per ml, your juice has: <span id="input_details_display"></span>
+	 </div>
+	
+      
+    </div>
+	
+    <div class="middle">
+	
+      <div class="subtitle">2. But I want this...</div>
+
+      <div class="controls">
+        <div class="control">
+          <label for="output_volume">Required volume <span class="output_volume_display"></span></label>
+          <input type="range" id="output_volume" min="0.5" max="12" step="0.1" value="4">
+        </div>
+        <div class="control">
+          <label for="output_deems_ratio">D-ratio (g:ml) <span id="output_deems_ratio_display"></span></label>
+          <input type="range" id="output_deems_ratio" min="0.5" max="12" step="0.1" value="4">
+        </div>
+        <div class="control">
+          <label for="output_pgvg_ratio">PG/VG <span id="output_pgvg_ratio_display"></span></label>
+          <input type="range" id="output_pgvg_ratio" min="0" max="100" step="1" value="40">
+        </div>
+      </div>
+<div class="infoField">
+        Your required <span class="output_volume_display"></span> juice will contain <span id="output_details_display"></span>
+  </div>
+    
+	</div>
+    <div class="bottom">
+      <div class="subtitle">3. To make desired juice...</div>
+
+	  <div class="infoField">
+        <li>Take <span id="result_volume_display"></span> of juice in 1. above, containing <span id="result_input_details_display"></span>
+
+        <p><li>then add PG: <span id="result_pg_display"></span>
+        <li>also add VG: <span id="result_vg_display"></span>
+        <li>and add deems: <span id="result_deems_display"></span>
+		</div>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const input_volume_control = document.getElementById('input_volume');
+    const input_volume_display = document.getElementById('input_volume_display');
+    const input_deems_ratio_control = document.getElementById('input_deems_ratio');
+    const input_deems_ratio_display = document.getElementById('input_deems_ratio_display');
+    const input_pgvg_ratio_control = document.getElementById('input_pgvg_ratio');
+    const input_pgvg_ratio_display = document.getElementById('input_pgvg_ratio_display');
+    const input_details_display = document.getElementById('input_details_display');
+
+    const output_volume_control = document.getElementById('output_volume');
+    const output_volume_displays = document.getElementsByClassName('output_volume_display');
+    const output_deems_ratio_control = document.getElementById('output_deems_ratio');
+    const output_deems_ratio_display = document.getElementById('output_deems_ratio_display');
+    const output_pgvg_ratio_control = document.getElementById('output_pgvg_ratio');
+    const output_pgvg_ratio_display = document.getElementById('output_pgvg_ratio_display');
+    const output_details_display = document.getElementById('output_details_display');
+
+    const result_volume_display = document.getElementById('result_volume_display');
+    const result_input_details_display = document.getElementById('result_input_details_display');
+    const result_pg_display = document.getElementById('result_pg_display');
+    const result_vg_display = document.getElementById('result_vg_display');
+    const result_deems_display = document.getElementById('result_deems_display');
+
+    // update values when controls are changed
+    input_volume_control.addEventListener('input', event => {
+      input_volume_display.innerHTML = `${event.target.value}ml`;
+      updateResults();
+    });
+    input_deems_ratio_control.addEventListener('input', event => {
+      input_deems_ratio_display.innerHTML = `1:${event.target.value}`;
+      updateResults();
+    });
+    input_pgvg_ratio_control.addEventListener('input', event => {
+      input_pgvg_ratio_display.innerHTML = `${100-event.target.value}/${event.target.value}`;
+      updateResults();
+    });
+
+    output_volume_control.addEventListener('input', event => {
+      for (const item of output_volume_displays) {
+        item.innerHTML = `${event.target.value}ml`;
+      }
+      updateResults();
+    });
+    output_deems_ratio_control.addEventListener('input', event => {
+      output_deems_ratio_display.innerHTML = `1:${event.target.value}`;
+      updateResults();
+    });
+    output_pgvg_ratio_control.addEventListener('input', event => {
+      output_pgvg_ratio_display.innerHTML = `${100 - event.target.value}/${event.target.value}`;
+      updateResults();
+    });
+
+    // initialize values by triggering each control
+    [
+      input_volume_control,
+      input_deems_ratio_control,
+      input_pgvg_ratio_control,
+      output_volume_control,
+      output_deems_ratio_control,
+      output_pgvg_ratio_control,
+    ].forEach(control => control.dispatchEvent(new Event('input', { bubbles: true })));
+
+    /**
+     * Calculate the amounts of Deems, PG, and VG
+     *
+     * @param {float} totalVolAvailable_ml - total volume of juice in ml
+     * @param {float} deemsRatio - a value of 6 means a 1:6 mix i.e. 1g of deems with 6ml of totalinputJuice
+     * @param {float} pgVgRatio - a value of 0.3 means the totalInputJuice consists of 30% PG and 70% VG
+     * @return The amount of pg/vg (in ml) and the weight of deems (in g) per ml of juice
+     **/
+	 
+	 
+	 
+	 /**
+	 oj_Ml_Field_Label.innerHTML= "Your required " + ((Slider_oj_ml.value/10.0).toFixed(1)) +  "ml juice will contain";
+	
+	PGmlInPerMl = (1-(PgVgSlider_ij.value/100.0)) / ((0.95 / (DRatSlider_ij.value /10.0)) +1) ;
+	VGmlInPerMl = ((PgVgSlider_ij.value/100.0)) / ((0.95 / (DRatSlider_ij.value /10.0)) +1) ;
+	deemsMgInPerMl = 1000/((DRatSlider_ij.value /10.0) + 0.95); 
+	InputJuiceDetails_Field.value =  "PG=" + (PGmlInPerMl.toFixed(2))+"ml, " + "VG=" + (VGmlInPerMl.toFixed(2)) + "ml, " + 
+    " deems=" + (deemsMgInPerMl.toFixed(0)) + "mg"  ;
+	*/
+	
+    function calculatePerMlDetails(totalVolAvailable_ml, deemsRatio, pgVgRatio) 
+	{
+      const deemsWeight_mg = totalVolAvailable_ml / (deemsRatio + 0.95);
+      const deemsVolume = deemsWeight_mg * 0.95; //deemsVolume is the volume added to the PG once dissolved. e.g. 
+      const totalInputJuiceVol = totalVolAvailable_ml - deemsVolume;
+      const vgVolume = totalInputJuiceVol * pgVgRatio;
+      const pgVolume = totalInputJuiceVol * (1 - pgVgRatio);
+
+      return {
+        volume: totalVolAvailable_ml,
+        pgPerMl: pgVolume / totalVolAvailable_ml,
+        vgPerMl: vgVolume / totalVolAvailable_ml,
+        deemsPerMl: deemsWeight_mg / totalVolAvailable_ml,
+      };
+    }
+
+    function updateResults() {
+      const input = calculatePerMlDetails(
+        parseFloat(input_volume_control.value),
+        parseFloat(input_deems_ratio_control.value),
+        parseFloat(input_pgvg_ratio_control.value) / 100.0
+      );
+      input_details_display.innerHTML = `
+        PG=${input.pgPerMl.toFixed(2)}ml,
+        VG=${input.vgPerMl.toFixed(2)}ml,
+        deems=${(input.deemsPerMl * 1000.0).toFixed(0)}mg
+      `;
+
+      const output = calculatePerMlDetails(
+        parseFloat(output_volume_control.value),
+        parseFloat(output_deems_ratio_control.value),
+        parseFloat(output_pgvg_ratio_control.value) / 100.0
+      );
+      const outputPg = output.pgPerMl * output.volume;
+      const outputVg = output.vgPerMl * output.volume;
+      const outputDeems = output.deemsPerMl * output.volume;
+	  const pgSolubilityFactor_gPerMl  = outputDeems/outputPg;
+	  var solString = " (soluble)";
+	  
+	  if (pgSolubilityFactor_gPerMl>2.0) //red light
+	{
+		solString = " *** not soluble ***";
+	}
+	else if ((pgSolubilityFactor_gPerMl>1.2) &&  (pgSolubilityFactor_gPerMl<=2.0) &&
+	((100-output_pgvg_ratio_control.value) <40)) //red/amber lights
+	{
+		solString = " *** may not dissolve ***";
+	}
+	  
+      output_details_display.innerHTML = `
+        PG=${outputPg.toFixed(2)}ml,
+        VG=${outputVg.toFixed(2)}ml,
+        deems=${(outputDeems * 1000.0).toFixed(0)}mg 
+		<br>${solString}
+	`;
+
+      // use as much input juice as possible to get the deems needed for the output juice
+      let inputJuiceMl = Math.min(outputDeems / input.deemsPerMl, input.volume);
+
+      let pgToAdd = outputPg - inputJuiceMl * input.pgPerMl;
+      if (pgToAdd < 0) {
+	   
+        // if this results in us needing to remove PG, then use as much input juice as possible to get the PG needed
+        // for the output juice
+        inputJuiceMl = Math.min(outputPg / input.pgPerMl, input.volume);
+      }
+
+      let vgToAdd = outputVg - inputJuiceMl * input.vgPerMl;
+	  
+	  //console.log("vgToAdd=" + vgToAdd + ", vgInTotalReqdJuice=" + outputVg + ", MlJuiceAvail=" + inputJuiceMl +  ", vgPerMlJuiceAvail=" + input.vgPerMl);
+	 // console.log("");
+     
+	 if (vgToAdd < 0) {
+	   //console.log("vgToAdd<0"); 
+        // if this results in us needing to remove VG, then use as much input juice as possible to get the VG needed
+        // for the output juice
+        inputJuiceMl = Math.min(outputVg / input.vgPerMl, input.volume);
+      }
+
+      // calculate how much PG, VG, Deems to add on top
+      pgToAdd = outputPg - inputJuiceMl * input.pgPerMl;
+      vgToAdd = outputVg - inputJuiceMl * input.vgPerMl;
+      deemsToAdd = outputDeems - inputJuiceMl * input.deemsPerMl;
+
+	  var inputJuiceWeight_g = (1.036 * (inputJuiceMl * input.pgPerMl))   + 
+                               (1.261 * (inputJuiceMl * input.vgPerMl)) + 
+                               (inputJuiceMl * input.deemsPerMl);
+
+	 result_volume_display.innerHTML = `${inputJuiceMl.toFixed(2)}ml (${inputJuiceWeight_g.toFixed(2)}g)`;
+      result_input_details_display.innerHTML = `
+        PG=${(inputJuiceMl * input.pgPerMl).toFixed(2)}ml,
+        VG=${(inputJuiceMl * input.vgPerMl).toFixed(2)}ml,
+        deems=${(inputJuiceMl * input.deemsPerMl * 1000.0).toFixed(0)}mg
+      `;
+	  
+	  
+	  
+      result_pg_display.innerHTML = `${pgToAdd.toFixed(2)}ml (${(pgToAdd*1.036).toFixed(2)}g)`;
+      result_vg_display.innerHTML = `${vgToAdd.toFixed(2)}ml (${(vgToAdd*1.036).toFixed(2)}g)`;
+      result_deems_display.innerHTML = `${(deemsToAdd * 1000.0).toFixed(0)}mg`;
+    }
+  </script>
+</body>
+</html>
